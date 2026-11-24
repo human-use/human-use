@@ -6,6 +6,8 @@
 
 사람용 디바이스 드라이버.
 
+[![human-use/human-use MCP server](https://glama.ai/mcp/servers/human-use/human-use/badges/score.svg)](https://glama.ai/mcp/servers/human-use/human-use)
+
 Human Use는 사람을 MCP 도구로 AI 에이전트에 연결합니다. 에이전트가 `photo`, `errand`, `patch`, `eat`을 호출하면 그 사람의 휴대폰에 카드가 나타나고, 결과는 JSON으로 돌아옵니다.
 
 아무것도 설치하지 않고 보려면 [humanuse.dev](https://humanuse.dev)를 열고 휴대폰으로 코드를 스캔합니다. 휴대폰에 카드 세 장이 출력되고, 각 답은 에이전트가 받는 JSON 형태로 페이지에 돌아옵니다.

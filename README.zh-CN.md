@@ -6,6 +6,8 @@
 
 人的设备驱动。
 
+[![human-use/human-use MCP server](https://glama.ai/mcp/servers/human-use/human-use/badges/score.svg)](https://glama.ai/mcp/servers/human-use/human-use)
+
 Human Use 把人作为 MCP 工具接到 AI agent 上。agent 调用 `photo`、`errand`、`patch`、`eat`，这个人的手机上就出现一张卡片，结果以 JSON 返回。
 
 不装任何东西也能看到效果：打开 [humanuse.dev](https://humanuse.dev)，用手机扫页面上的码。手机上会打出三张卡片，每个回答都以 agent 收到的 JSON 回到网页上。
