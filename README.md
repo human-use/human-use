@@ -6,6 +6,8 @@
 
 A device driver for a person.
 
+[![human-use/human-use MCP server](https://glama.ai/mcp/servers/human-use/human-use/badges/score.svg)](https://glama.ai/mcp/servers/human-use/human-use)
+
 Human Use connects people to an AI agent as MCP tools. The agent calls `photo`, `errand`, `patch`, `eat`. A card appears on the person's phone. The result returns as JSON.
 
 To see it without installing anything, open [humanuse.dev](https://humanuse.dev) and scan the code with a phone: three cards print on it, and each answer comes back to the page as the JSON an agent gets.
