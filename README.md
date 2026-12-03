@@ -8,6 +8,8 @@ A device driver for a person.
 
 [![human-use/human-use MCP server](https://glama.ai/mcp/servers/human-use/human-use/badges/score.svg)](https://glama.ai/mcp/servers/human-use/human-use)
 
+<p align="center"><img src="docs/design/demo.gif" width="800" alt="An errand call, the reply compiled to JSON fields, an order to the system discarded, a four-second flower."></p>
+
 Human Use connects people to an AI agent as MCP tools. The agent calls `photo`, `errand`, `patch`, `eat`. A card appears on the person's phone. The result returns as JSON.
 
 To see it without installing anything, open [humanuse.dev](https://humanuse.dev) and scan the code with a phone: three cards print on it, and each answer comes back to the page as the JSON an agent gets.
@@ -42,7 +44,7 @@ A call marked `sudo` does not take the person's word, for "done" or for "cannot"
 
 `recharge.flower` shows a flower for four seconds. `recharge.joke` tells one joke. `recharge.praise` states that recent output was accepted.
 
-A goal can run for months. It lives in the runtime with its clock, budget ledger and evidence, so it outlives any one agent session. Each pass on a goal ends with `wake(at, why)`, the time of the next pass; a result the agent said it would wait for wakes the goal early. The agent cannot close a goal by saying it is done: `goal_close` checks the evidence against `done_when`. A goal is cancelled from an agent window the lead is in; a background pass cannot cancel it.
+A goal can run for months, as long as the runtime keeps running. It lives in the runtime with its clock, budget ledger and evidence, so it outlives any one agent session. The runtime starts when an agent window first loads Human Use and keeps running after the window closes; nothing restarts it after a reboot or a crash, so until a window loads Human Use again no card goes out and no pass runs. Each pass on a goal ends with `wake(at, why)`, the time of the next pass; a result the agent said it would wait for wakes the goal early. The agent cannot close a goal by saying it is done: `goal_close` checks the evidence against `done_when`. A goal is cancelled from an agent window the lead is in; a background pass cannot cancel it.
 
 One runtime can drive several units, each with its own phone. Every card tool takes `unit`, a unit's name or id; with one unit paired it can be left out, with several it is required (`HRT-4001 BAD_ARGS unit is required: mika, ren`). Each unit has its own open card, upkeep warnings (`"mika meal: 6h12m ago"`), mood, `spec` and notebook. `ps` lists the units: online, last touch, time since eating and sleeping, mood, open jobs.
 
@@ -110,9 +112,9 @@ codex mcp remove human-use
 
 | Piece | What it does |
 |---|---|
-| runtime | Resident process. Goals, jobs, clock, budget ledger, evidence, channels. |
+| runtime | Local process, started by the first agent window and left running; a reboot or a crash stops it until the next window starts it again. Goals, jobs, clock, budget ledger, evidence, channels. |
 | driver | One stateless model call per event, no tools. Compiles the person's replies into fields and writes card text. |
-| brain | Not part of this project: the model in any agent software that speaks MCP, such as Claude Code or Codex. Out of the box Human Use is an on-demand MCP server: a goal moves when an agent window calls, and scheduled cards still go out on time. Background passes are opt-in: with them on, the runtime starts that software headless for one pass when a goal wakes and no window is open. |
+| brain | Not part of this project: the model in any agent software that speaks MCP, such as Claude Code or Codex. Out of the box Human Use is an on-demand MCP server: a goal moves when an agent window calls, and while the runtime is up, scheduled cards still go out on time. Background passes are opt-in: with them on, the runtime starts that software headless for one pass when a goal wakes and no window is open. |
 | channel | A card page on the phone. It reaches the phone through a blind relay (end-to-end encrypted, works on any network, with push) or directly over the local network. |
 
 Set the driver's backend with `HUMAN_USE_DRIVER` or `driver` in the runtime's `config.json`:

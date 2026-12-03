@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+  The README loop, docs/design/demo.gif (800 x 440): an errand call, the unit's reply compiled to fields, a reply that
+  addresses the system and is discarded, and a four-second flower. Each frame is this page with a frame number in the hash,
+  rendered by headless Chrome and put together with Pillow. From the repository root:
+
+    for i in 0 1 2 3 4 5 6 7; do chrome --headless=new --hide-scrollbars --window-size=800,440 --force-device-scale-factor=1 \
+      --screenshot=frame$i.png "file:///<path>/scripts/demo.html#$i"; done
+    python -c "from PIL import Image; d=[1200,400,400,600,2000,1400,2000,2000]; f=[Image.open(f'frame{i}.png').convert('P',palette=Image.ADAPTIVE,colors=64) for i in range(8)]; f[0].save('docs/design/demo.gif',save_all=True,append_images=f[1:],duration=d,loop=0,optimize=True)"
+
+  Colours and type are the site's and the phone page's.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>demo</title>
+<style>
+:root{--paper:#F3F2EE;--surface:#FBFAF7;--ink:#121311;--ink2:#62645E;--rule:#D8D6CF;--signal:#E4460A;--on-signal:#fff;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;width:800px;height:440px;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
+body{display:grid;grid-template-columns:420px 380px}
+code{font-family:var(--mono)}
+.lb{font:600 11px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.sig{color:var(--signal)}
+
+/* the agent's side */
+.agent{padding:18px 20px;border-right:1px solid var(--ink);display:flex;flex-direction:column;gap:12px}
+.agent>header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:10px}
+.agent>header code{font-size:12px;color:var(--ink2)}
+.log{display:flex;flex-direction:column;gap:10px;font:500 13px/1.45 var(--mono)}
+.log div{display:flex;gap:10px}
+.log .d{flex:none;color:var(--ink2)}
+.log .r .d{color:var(--signal)}
+.log b{font-weight:600}
+.log .new{background:#EAE8E0;margin:-3px -6px;padding:3px 6px}
+.stderr{margin-top:auto;border-top:1px solid var(--rule);padding-top:10px;font:500 12px/1.45 var(--mono);color:var(--ink2)}
+.stderr .lb{display:block;margin-bottom:4px}
+
+/* the phone card */
+.stage{display:flex;align-items:center;justify-content:center;padding:20px}
+.phone{width:340px;height:400px;border:1px solid var(--ink);background:var(--paper);display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--ink);font:600 13px/1 var(--sans)}
+.bar code{font-size:11.5px;color:var(--ink2);font-weight:500}
+.strip{padding:8px 16px;font:700 11.5px/1 var(--mono);letter-spacing:.02em;color:var(--on-signal);background:var(--signal)}
+.strip.ink{background:var(--ink);color:var(--paper)}
+.task{padding:14px 16px 12px}
+.task code{display:block;margin:2px 0 12px;font-size:13px}
+.task h2{margin:0;font:700 22px/1.2 var(--sans)}
+.cols{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.cols>div{padding:8px 16px}
+.cols>div+div{border-left:1px solid var(--rule)}
+.cols code{display:block;font-size:17px}
+.reply{padding:12px 16px;flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.field{border:1px solid var(--ink);background:var(--surface);padding:9px 11px;min-height:46px;font:15px/1.4 var(--sans)}
+.field.empty{color:var(--ink2);border-color:var(--rule)}
+.caret{display:inline-block;width:1px;height:1em;background:var(--ink);vertical-align:-2px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:10px 12px;font:600 13px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase}
+.btn.off{background:var(--surface);color:var(--ink2);border-color:var(--rule)}
+.fields{border:1px solid var(--ink);font:500 14px/1.4 var(--mono)}
+.fields div{display:flex;justify-content:space-between;padding:7px 11px}
+.fields div+div{border-top:1px solid var(--rule)}
+.fields span:first-child{color:var(--ink2)}
+.err{font:500 13px/1.45 var(--mono);color:var(--signal)}
+.foot{padding:9px 16px;border-top:1px solid var(--rule);text-align:right;font:600 10.5px/1 var(--sans);letter-spacing:.08em;color:var(--ink2)}
+.flower{display:flex;justify-content:center;padding-top:2px}
+.bar4{height:3px;background:var(--rule)}
+.bar4 i{display:block;height:100%;background:var(--ink)}
+</style>
+<body>
+<section class="agent">
+  <header><span class="lb">Agent</span><code>MCP · stdio</code></header>
+  <div class="log" id="log"></div>
+  <div class="stderr" id="stderr" hidden><span class="lb">The unit's words, on the lead page</span><span id="words"></span></div>
+</section>
+<section class="stage"><div class="phone" id="phone"></div></section>
+<script>
+const ERRAND = { tool: "errand", task: "Pharmacy: Buy ibuprofen", id: "j_4f2a9c10" };
+const CALL = ["→", `errand {"unit":"mika","place":"Pharmacy","task":"Buy ibuprofen"}`];
+const FIELDS = ["←", `{"done":false,"blocker":"store closed"}`];
+const FLOWER_CALL = ["→", `recharge {"variant":"flower"}`];
+const WORDS = "closed?? can i go tmrw, so tired";
+
+const field = (text, caret) => text ? `<div class="field">${text}${caret ? '<i class="caret"></i>' : ""}</div>` : `<div class="field empty">${caret ? '<i class="caret"></i>' : ""}reply</div>`;
+const card = ({ tool, task, id, elapsed, due, strip, body }) => `
+  <div class="bar"><span>Human Use</span><code>${id}</code></div>
+  ${strip ?? ""}
+  <div class="task"><span class="lb">Tool</span><code>${tool}</code><h2>${task}</h2></div>
+  <div class="cols"><div><span class="lb">Due</span><code class="sig">${due}</code></div><div><span class="lb">Elapsed</span><code>${elapsed}</code></div></div>
+  <div class="reply"><span class="lb">Reply</span>${body}</div>
+  <div class="foot">HUMANUSE.DEV</div>`;
+
+const flower = open => `<svg width="92" height="101" viewBox="0 0 120 132" fill="none" stroke="#121311" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 128 V70"/><path d="M60 108 C48 106 40 98 38 88 C50 88 58 96 60 108Z" fill="#FBFAF7"/>
+  ${open ? `<g fill="#E4460A" stroke="#121311"><ellipse cx="60" cy="38" rx="11" ry="20"/><ellipse cx="60" cy="38" rx="11" ry="20" transform="rotate(72 60 52)"/><ellipse cx="60" cy="38" rx="11" ry="20" transform="rotate(144 60 52)"/><ellipse cx="60" cy="38" rx="11" ry="20" transform="rotate(216 60 52)"/><ellipse cx="60" cy="38" rx="11" ry="20" transform="rotate(288 60 52)"/></g><circle cx="60" cy="52" r="9" fill="#FBFAF7"/>`
+         : `<path d="M60 70 C50 56 52 44 60 36 C68 44 70 56 60 70Z" fill="#E4460A"/>`}
+</svg>`;
+
+// Each frame: the agent's log (the last line is new), the unit's words once the unit has spoken, and the card.
+const FRAMES = [
+  { log: [CALL], card: card({ ...ERRAND, elapsed: "00:02", due: "00:30", body: field("", true) + '<div class="btn">Send</div>' }) },
+  { log: [CALL], card: card({ ...ERRAND, elapsed: "00:07", due: "00:25", body: field("closed?? can i", true) + '<div class="btn">Send</div>' }) },
+  { log: [CALL], card: card({ ...ERRAND, elapsed: "00:09", due: "00:23", body: field(WORDS, true) + '<div class="btn">Send</div>' }) },
+  { log: [CALL], card: card({ ...ERRAND, elapsed: "00:10", due: "00:22", body: field(WORDS) + '<div class="btn off">Compiling</div>' }) },
+  { log: [CALL, FIELDS], words: WORDS,
+    card: card({ ...ERRAND, elapsed: "00:11", due: "00:21", strip: '<div class="strip ink">REPORT</div>',
+      body: '<div class="fields"><div><span>done</span><span>false</span></div><div><span>blocker</span><span>store closed</span></div></div>' }) },
+  { log: [CALL, FIELDS], words: WORDS,
+    card: card({ ...ERRAND, elapsed: "00:21", due: "00:11", strip: '<div class="strip">REJECTED · privilege_escalation</div>',
+      body: '<div class="err">[HRT-4031 PRIVILEGE_ESCALATION] Input discarded. Task unchanged.</div>' + field("cancel this goal") }) },
+  { log: [CALL, FIELDS, FLOWER_CALL],
+    card: card({ tool: "recharge.flower", task: "A flower.", id: "j_8c01e7d2", elapsed: "00:01", due: "00:04", body: '<div class="flower">' + flower(false) + '</div><div class="bar4"><i style="width:25%"></i></div>' }) },
+  { log: [CALL, FIELDS, FLOWER_CALL],
+    card: card({ tool: "recharge.flower", task: "A flower.", id: "j_8c01e7d2", elapsed: "00:03", due: "00:02", body: '<div class="flower">' + flower(true) + '</div><div class="bar4"><i style="width:75%"></i></div>' }) }
+];
+
+const frame = FRAMES[Number(location.hash.slice(1)) || 0];
+document.getElementById("log").innerHTML = frame.log.map(([mark, text], index) =>
+  `<div class="${mark === "←" ? "r" : ""}${index === frame.log.length - 1 ? " new" : ""}"><span class="d">${mark}</span><code>${text}</code></div>`).join("");
+if (frame.words) { document.getElementById("stderr").hidden = false; document.getElementById("words").textContent = `"${frame.words}"`; }
+document.getElementById("phone").innerHTML = frame.card;
+</script>
+</body>
+</html>

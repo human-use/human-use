@@ -8,6 +8,8 @@
 
 [![human-use/human-use MCP server](https://glama.ai/mcp/servers/human-use/human-use/badges/score.svg)](https://glama.ai/mcp/servers/human-use/human-use)
 
+<p align="center"><img src="docs/design/demo.gif" width="800" alt="一次 errand 调用，回复被编成 JSON 字段，一条发给系统的指令被丢弃，一朵停四秒的花。"></p>
+
 Human Use 把人作为 MCP 工具接到 AI agent 上。agent 调用 `photo`、`errand`、`patch`、`eat`，这个人的手机上就出现一张卡片，结果以 JSON 返回。
 
 不装任何东西也能看到效果：打开 [humanuse.dev](https://humanuse.dev)，用手机扫页面上的码。手机上会打出三张卡片，每个回答都以 agent 收到的 JSON 回到网页上。
@@ -42,7 +44,7 @@ Human Use 把人作为 MCP 工具接到 AI agent 上。agent 调用 `photo`、`e
 
 `recharge.flower` 显示一朵花，持续四秒。`recharge.joke` 讲一个笑话。`recharge.praise` 说明最近的输出已被接受。
 
-一个目标可以持续几个月。它和自己的时钟、预算账本、证据一起存在 runtime 里，所以比任何一次 agent 会话都长久。目标的每一轮都以 `wake(at, why)` 结束，给出下一轮的时间；agent 说过要等的结果一到，目标会提前醒来。agent 不能靠一句"完成了"关闭目标：`goal_close` 会拿证据去对照 `done_when`。目标只能在 lead 所在的 agent 窗口里取消，后台运行取消不了。
+一个目标可以持续几个月，前提是 runtime 一直在运行。它和自己的时钟、预算账本、证据一起存在 runtime 里，所以比任何一次 agent 会话都长久。runtime 在 agent 窗口第一次加载 Human Use 时启动，窗口关了它继续运行；重启电脑或崩溃之后没有东西会把它拉起来，在下一个窗口加载 Human Use 之前，不会发卡，也不会跑后台的轮次。目标的每一轮都以 `wake(at, why)` 结束，给出下一轮的时间；agent 说过要等的结果一到，目标会提前醒来。agent 不能靠一句"完成了"关闭目标：`goal_close` 会拿证据去对照 `done_when`。目标只能在 lead 所在的 agent 窗口里取消，后台运行取消不了。
 
 一个 runtime 可以驱动多个单元，每个单元有自己的手机。每个卡片工具都接受 `unit`，即单元的名字或 id；只配对了一个单元时可以省略，有多个时必须填写（`HRT-4001 BAD_ARGS unit is required: mika, ren`）。每个单元有自己的当前卡片、维护警告（`"mika meal: 6h12m ago"`）、情绪、`spec` 和笔记本。`ps` 列出所有单元：是否在线、最后一次接触、距上次吃饭和睡觉多久、情绪、进行中的任务。
 
@@ -110,9 +112,9 @@ codex mcp remove human-use
 
 | 部分 | 作用 |
 |---|---|
-| runtime | 常驻进程。目标、任务、时钟、预算账本、证据、通道。 |
+| runtime | 本机进程，由第一个 agent 窗口启动并一直运行；重启电脑或崩溃后要等下一个窗口再启动它。目标、任务、时钟、预算账本、证据、通道。 |
 | driver | 每个事件一次无状态的模型调用，不带工具。把人的回复编译成字段，并写卡片文字。 |
-| brain | 不属于本项目：任何支持 MCP 的 agent 软件里的模型，比如 Claude Code 或 Codex。默认情况下 Human Use 是按需的 MCP server：agent 窗口调用时目标才推进，排好的卡片照样按时发出。后台运行要手动打开：打开后，目标醒来而没有窗口开着时，runtime 会以无界面方式启动那个软件跑一轮。 |
+| brain | 不属于本项目：任何支持 MCP 的 agent 软件里的模型，比如 Claude Code 或 Codex。默认情况下 Human Use 是按需的 MCP server：agent 窗口调用时目标才推进，runtime 在运行期间，排好的卡片照样按时发出。后台运行要手动打开：打开后，目标醒来而没有窗口开着时，runtime 会以无界面方式启动那个软件跑一轮。 |
 | channel | 手机上的卡片页面。它通过盲中继（端到端加密，任何网络可用，支持推送）或局域网直连到达手机。 |
 
 用 `HUMAN_USE_DRIVER` 或 runtime 的 `config.json` 里的 `driver` 设置 driver 的后端：
