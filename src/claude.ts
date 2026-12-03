@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
+import { resolveCommand } from "./exec.js";
 
 /**
  * One headless `claude -p` run. Shared by the driver driver (no tools, one event in, JSON out) and the brain
@@ -19,7 +20,8 @@ export function runClaude(options: { args: string[]; stdin: string; cwd: string;
     delete env.CLAUDECODE;                         // the daemon may itself have been started from inside an agent session
     delete env.CLAUDE_CODE_ENTRYPOINT;
     const started = Date.now();
-    const child = spawn(process.env.HUMAN_USE_CLAUDE_BIN ?? "claude", options.args, { cwd: options.cwd, env, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
+    const { command, prefix } = resolveCommand(process.env.HUMAN_USE_CLAUDE_BIN ?? "claude");   // on Windows an npm-installed `claude` is only a .cmd shim, which spawn cannot start by name
+    const child = spawn(command, [...prefix, ...options.args], { cwd: options.cwd, env, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
     const log = options.logFile ? createWriteStream(options.logFile, { flags: "a" }) : null;
     let buffer = "";
     let stderr = "";
