@@ -2,7 +2,7 @@
 
 > A device driver for a person. Human Use connects people to an AI agent as MCP tools: the agent calls `photo`, `errand`, `patch`, `eat` with a `unit`; a card appears on that unit's phone; the result returns as JSON. To install, run `npx -y human-use install`.
 
-One runtime drives any number of units: someone on the lead's team, or the lead. Each unit is reached through a closed catalog of tools. The agent passes parameters; a template writes the card. Replies pass through a driver model with no tools, which compiles them into the fields the agent asked for. Evidence is graded from 1 (a record the runtime holds) to 6 (the unit's word). Goals live in a resident runtime with a clock, a budget ledger and evidence, so they outlive any one agent session.
+One runtime drives any number of units: someone on the lead's team, or the lead. Each unit is reached through a closed catalog of tools. The agent passes parameters; a template writes the card. Replies pass through a driver model with no tools, which compiles them into the fields the agent asked for. Evidence is graded from 1 (a record the runtime holds) to 6 (the unit's word). Goals live in the runtime with a clock, a budget ledger and evidence, so they outlive any one agent session. The runtime keeps running after the agent window closes; a reboot or a crash stops it until the next window starts it again.
 
 ## Install
 

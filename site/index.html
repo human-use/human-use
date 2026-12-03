@@ -398,14 +398,18 @@ button.primary{background:var(--ink);color:var(--paper);font-weight:600}
 .try>header code{font-size:11.5px;color:var(--ink2)}
 #ty-st{font:500 11.5px/1 var(--mono);color:var(--ink2);white-space:nowrap}
 #ty-st.sig{color:var(--signal)}
-.ty-b{display:grid;grid-template-columns:152px minmax(0,1fr);gap:18px;align-items:center;padding:14px}
-.ty-qr{width:152px;aspect-ratio:1;max-width:100%;background:#fff;color:#121311;border:1px solid var(--rule)}
+.ty-b{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:18px;align-items:center;padding:14px}
+.ty-alt{display:flex;flex-direction:column;gap:6px;align-items:center;font:500 10.5px/1.3 var(--sans);letter-spacing:.04em;color:var(--ink2);text-align:center}
+.ty-qr{width:112px;aspect-ratio:1;max-width:100%;background:#fff;color:#121311;border:1px solid var(--rule)}
 .ty-qr svg{display:block;width:100%;height:100%}
 .ty-tx p{margin:0;font-size:14.5px;line-height:1.45}
 .ty-tx .ty-ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .ty-ln a,.ty-ln button{font:600 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);text-decoration:none}
 .ty-ln a:not([href]){pointer-events:none;color:var(--ink2);border-color:var(--rule)}
 .ty-ln a:hover,.ty-ln button:hover{background:var(--ink);color:var(--paper)}
+.ty-ln .ty-go{background:var(--ink);color:var(--paper);padding:12px 20px;font-size:12px}
+.ty-ln .ty-go:not([href]){background:var(--surface)}
+.ty-ln .ty-go:hover{opacity:.86}
 .ty-log{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink);flex:1 1 212px;min-height:212px;overflow:auto;font:500 11.5px/1.45 var(--mono);background:var(--paper)}
 .ty-log:empty:before{content:"Calls and their returns print here.";display:block;padding:10px 14px;color:var(--ink2)}
 .ty-log li{display:flex;gap:8px;padding:7px 14px;border-bottom:1px solid var(--rule)}
@@ -418,7 +422,7 @@ button.primary{background:var(--ink);color:var(--paper);font-weight:600}
 .try>footer{border-top:1px solid var(--ink)}
 #evidence .tw{max-width:860px}
 .try>footer code{font-size:11px;color:var(--ink2)}
-@media (max-width:520px){.ty-b{grid-template-columns:112px minmax(0,1fr);gap:14px}.ty-qr{width:112px}.ty-tx p{font-size:13.5px}}
+@media (max-width:520px){.ty-b{gap:14px}.ty-tx p{font-size:13.5px}}
 
 /* contents, section heads */
 .toc{display:flex;flex-wrap:wrap;margin-top:14px;border-bottom:1px solid var(--rule)}
@@ -547,17 +551,17 @@ button.primary{background:var(--ink);color:var(--paper);font-weight:600}
       <figure class="try" id="try" aria-label="Try it: three cards on a phone">
         <header><span><b class="lb">Try it</b><code>unit: trial</code></span><span id="ty-st" role="status">idle</span></header>
         <div class="ty-b">
-          <div class="ty-qr" id="ty-qr"></div>
           <div class="ty-tx">
-            <p id="ty-how">Scan with a phone. Three cards print on it; each answer comes back here as JSON.</p>
-            <p class="ty-ln"><a id="ty-open" target="_blank" rel="noopener">Open here</a><button type="button" id="ty-copy">Copy link</button><button type="button" id="ty-again" hidden>New link</button></p>
+            <p id="ty-how">Three cards print on a phone page; answer them and each reply comes back here as JSON.</p>
+            <p class="ty-ln"><a id="ty-open" class="ty-go" target="_blank" rel="noopener">Open here</a><button type="button" id="ty-copy">Copy link</button><button type="button" id="ty-again" hidden>New link</button></p>
           </div>
+          <div class="ty-alt"><div class="ty-qr" id="ty-qr"></div><span>or scan with a phone</span></div>
         </div>
         <ol class="ty-log" id="ty-log"></ol>
         <footer><code>Nothing to install. The relay sees only encrypted frames.</code></footer>
       </figure>
       <dl class="tb">
-        <div><dt>Part</dt><dd>human-use 0.1.3</dd></div>
+        <div><dt>Part</dt><dd>human-use 0.1.4</dd></div>
         <div><dt>Speaks</dt><dd>MCP over stdio</dd></div>
         <div><dt>Agents</dt><dd>Claude Code, Codex, any MCP host</dd></div>
         <div><dt>Runs on</dt><dd>The lead's computer, Node.js 22.13+</dd></div>

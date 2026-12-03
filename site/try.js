@@ -188,6 +188,7 @@ async function start() {
 // Already on a phone: the cards open in a new tab of this phone, and a second phone can still scan the code.
 if (matchMedia("(pointer: coarse)").matches) {
   $("ty-how").textContent = "Open here prints three cards in a new tab. Each answer comes back to this page as JSON.";
+  document.querySelector(".ty-alt span").textContent = "or scan with a second phone";
 }
 /** Resolves true only when the text reached the clipboard. */
 function copyText(text) {
@@ -203,6 +204,16 @@ function copyText(text) {
   };
   return navigator.clipboard ? navigator.clipboard.writeText(text).then(() => true, legacy) : Promise.resolve(legacy());
 }
+// On a computer the cards open in a phone-sized window beside this page, so the answer and its JSON are on screen together.
+// On a phone, or if the popup is blocked, the link opens in a new tab as before.
+$("ty-open").addEventListener("click", event => {
+  if (matchMedia("(pointer: coarse)").matches || !$("ty-open").href) return;
+  const popup = window.open("", "human-use-unit", "popup,width=430,height=820");
+  if (!popup) return;
+  popup.opener = null;
+  popup.location.href = $("ty-open").href;
+  event.preventDefault();
+});
 $("ty-again").addEventListener("click", () => { session?.close?.(); void start(); });
 $("ty-copy").addEventListener("click", () => {
   const button = $("ty-copy");
